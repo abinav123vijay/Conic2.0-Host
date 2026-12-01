@@ -45,6 +45,16 @@ test('rent is optional until recorded and owners can persist monthly rent', asyn
   }
 });
 
+test('viewers cannot read rent, partner payouts, or daily savings through finance APIs', async () => {
+  const viewerRequest = (path: string) => authenticatedRequest(`http://localhost${path}`, {}, 'viewer');
+  const responses = await Promise.all([
+    getRent(viewerRequest('/api/finance/rent')),
+    getDistributions(viewerRequest('/api/finance/partner-payments')),
+    getSavings(viewerRequest('/api/finance/savings'))
+  ]);
+  assert.deepEqual(responses.map(response => response.status), [403, 403, 403]);
+});
+
 test('partner approvals allocate 40/60, enforce configured investor shares, and reject duplicate or excess payments', async () => {
   const mongo = installInMemoryMongo();
   try {
